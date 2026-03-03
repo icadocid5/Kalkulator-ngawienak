@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kalkulator Simple</title>
+    <style>
+ body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial;
+    background: #000;
+    transition: 0.3s;
+}
+
+body.light {
+    background: #f1f1f1;
+}
+
+.calculator {
+    background: #1c1c1c;
+    padding: 20px;
+    border-radius: 30px;
+    width: 320px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+body.light .calculator {
+    background: white;
+}
+
+#display {
+    width: 100%;
+    height: 70px;
+    font-size: 30px;
+    text-align: right;
+    border: none;
+    background: transparent;
+    color: white;
+    margin-bottom: 20px;
+}
+
+body.light #display {
+    color: black;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+button:active {
+    transform: scale(0.9);
+}
+
+button {
+    background: #333;
+    color: white;
+}
+
+.operator {
+    background: orange;
+}
+
+.equal {
+    background: #28a745;
+    grid-column: span 2;
+    border-radius: 30px;
+}
+
+.zero {
+    grid-column: span 2;
+    border-radius: 30px;
+}
+
+.special {
+    background: #555;
+}
+
+.scientific {
+    background: purple;
+}
+
+.hidden {
+    display: none;
+}
+    </style>
+    
+
+</head>
+<body>
+
+<div class="calculator">
+
+    <div class="top-bar">
+        <button onclick="toggleTheme()">🌗</button>
+        <button onclick="toggleScientific()">🔬</button>
+    </div>
+
+    <input type="text" id="display" disabled>
+
+    <div class="buttons">
+
+        <button onclick="clearDisplay()" class="special">C</button>
+        <button onclick="backspace()" class="special">⌫</button>
+        <button onclick="add('%')" class="operator">%</button>
+        <button onclick="add('/')" class="operator">÷</button>
+
+        <button onclick="add('7')">7</button>
+        <button onclick="add('8')">8</button>
+        <button onclick="add('9')">9</button>
+        <button onclick="add('*')" class="operator">×</button>
+
+        <button onclick="add('4')">4</button>
+        <button onclick="add('5')">5</button>
+        <button onclick="add('6')">6</button>
+        <button onclick="add('-')" class="operator">−</button>
+
+        <button onclick="add('1')">1</button>
+        <button onclick="add('2')">2</button>
+        <button onclick="add('3')">3</button>
+        <button onclick="add('+')" class="operator">+</button>
+
+        <button onclick="add('0')" class="zero">0</button>
+        <button onclick="calculate()" class="equal">=</button>
+
+        <!-- Scientific -->
+        <button onclick="square()" class="scientific hidden">x²</button>
+        <button onclick="sqrt()" class="scientific hidden">√</button>
+<!-- Scientific -->
+<button onclick="square()" class="scientific hidden">x²</button>
+<button onclick="cube()" class="scientific hidden">x³</button>
+<button onclick="power()" class="scientific hidden">xʸ</button>
+<button onclick="sqrt()" class="scientific hidden">√</button>
+
+<button onclick="sin()" class="scientific hidden">sin</button>
+<button onclick="cos()" class="scientific hidden">cos</button>
+<button onclick="tan()" class="scientific hidden">tan</button>
+
+<button onclick="log10()" class="scientific hidden">log</button>
+<button onclick="ln()" class="scientific hidden">ln</button>
+    </div>
+</div>
+ 
+<script>
+    let currentInput = "";
+let operator = "";
+let firstNumber = "";
+
+const display = document.getElementById("display");
+
+function playSound() {
+    const audio = new Audio("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+    audio.play();
+}
+
+function add(value) {
+    playSound();
+    if (!isNaN(value) || value === ".") {
+        currentInput += value;
+        display.value = currentInput;
+    } else {
+        operator = value;
+        firstNumber = currentInput;
+        currentInput = "";
+    }
+}
+
+function calculate() {
+    playSound();
+    let num1 = parseFloat(firstNumber);
+    let num2 = parseFloat(currentInput);
+    let result;
+
+    switch (operator) {
+        case "+": result = num1 + num2; break;
+        case "-": result = num1 - num2; break;
+        case "*": result = num1 * num2; break;
+        case "/": result = num2 === 0 ? "Error" : num1 / num2; break;
+        case "%": result = num1 % num2; break;
+       case "^": result = num1 ** num2; break;
+    }
+
+    display.value = result;
+    currentInput = result;
+    operator = "";
+    firstNumber = "";
+}
+
+function clearDisplay() {
+    currentInput = "";
+    operator = "";
+    firstNumber = "";
+    display.value = "";
+}
+
+function backspace() {
+    currentInput = currentInput.slice(0, -1);
+    display.value = currentInput;
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+function toggleScientific() {
+    document.querySelectorAll(".scientific").forEach(btn => {
+        btn.classList.toggle("hidden");
+    });
+}
+
+function square() {
+    display.value = currentInput ** 2;
+}
+
+function sqrt() {
+    display.value = Math.sqrt(currentInput);
+}
+   function cube() {
+    currentInput = currentInput ** 3;
+    display.value = currentInput;
+}
+
+function power() {
+    firstNumber = currentInput;
+    operator = "^";
+    currentInput = "";
+}
+
+function sin() {
+    currentInput = Math.sin(currentInput * Math.PI / 180);
+    display.value = currentInput;
+}
+
+function cos() {
+    currentInput = Math.cos(currentInput * Math.PI / 180);
+    display.value = currentInput;
+}
+
+function tan() {
+    currentInput = Math.tan(currentInput * Math.PI / 180);
+    display.value = currentInput;
+}
+
+function log10() {
+    currentInput = Math.log10(currentInput);
+    display.value = currentInput;
+}
+
+function ln() {
+    currentInput = Math.log(currentInput);
+    display.value = currentInput;
+}
+</script>
+
+</body>
+</html>
